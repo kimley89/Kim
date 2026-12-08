@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, render } from 'astro:content'; 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CoverImage from '../../components/CoverImage.astro';
 //import NewsletterForm from '../../components/NewsletterForm.astro';
 import ReviewCoverCard from '../../components/ReviewCoverCard.astro';
 import { getSimilarReviews } from '../../lib/content';
+import SeriesReviewPaginator from '../../components/SeriesReviewPaginator.astro';
 import {
   BOOK_TAG,
   BOOK_TAGS,
@@ -13,6 +14,7 @@ import {
   FORMAT_TAGS,
   PROGRESSION_TAGS,
   PROTAGONIST_TAGS,
+  SERIES_TAG,
   SOURCE_TAGS,
   STATUS_TAGS,
   isSquareReviewTag,
@@ -79,7 +81,62 @@ const ratingText = RATING_TEXT[r];
 
 const titleCase = (s: string) => s.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-const similarReviews = getSimilarReviews(entry, allEntries, 4);
+const MAX_SIMILAR_REVIEWS = 4;
+const isSimilarMatchTag = (tag: string) =>
+  !BOOK_TAGS.includes(tag as (typeof BOOK_TAGS)[number]) &&
+  !STATUS_TAGS.includes(tag as (typeof STATUS_TAGS)[number]) &&
+  tag !== 'wordcount' &&
+  !/^\d{4}$/.test(tag);
+const currentSimilarTags = new Set(entry.data.tags.filter(isSimilarMatchTag));
+const sameSeriesReviews = entry.data.series_name
+  ? allEntries.filter(
+      (review) => review.data.series_name === entry.data.series_name,
+    )
+  : [];
+const recommendationParent = sameSeriesReviews.find((review) =>
+  review.data.tags.includes(SERIES_TAG),
+);
+const ownRecommendations = entry.data.recommended_books ?? [];
+const recommendations =
+  ownRecommendations.length > 0
+    ? ownRecommendations
+    : recommendationParent?.data.recommended_books ?? [];
+const seenRecommendationIds = new Set<string>();
+const curatedSimilarReviews = recommendations
+  .flatMap(({ slug, comment }) => {
+    const recommended = allEntries.find((review) => review.id === slug);
+    if (
+      !recommended ||
+      recommended.id === entry.id ||
+      (entry.data.series_name &&
+        recommended.data.series_name === entry.data.series_name) ||
+      seenRecommendationIds.has(recommended.id)
+    ) {
+      return [];
+    }
+    seenRecommendationIds.add(recommended.id);
+    return [{
+      entry: recommended,
+      comment,
+      sharedTags: [...new Set(
+        recommended.data.tags.filter(
+          (tag) => isSimilarMatchTag(tag) && currentSimilarTags.has(tag),
+        ),
+      )],
+    }];
+  })
+  .slice(0, MAX_SIMILAR_REVIEWS);
+const automaticSimilarReviews = getSimilarReviews(
+  entry,
+  allEntries,
+  MAX_SIMILAR_REVIEWS - curatedSimilarReviews.length,
+  20,
+  [...seenRecommendationIds],
+);
+const similarReviews = [
+  ...curatedSimilarReviews,
+  ...automaticSimilarReviews.map((similar) => ({ ...similar, comment: undefined })),
+];
 const hasBookTag = entry.data.tags.some((tag) => BOOK_TAGS.includes(tag as (typeof BOOK_TAGS)[number]));
 const hasStatusTag = entry.data.tags.some((tag) => STATUS_TAGS.includes(tag as (typeof STATUS_TAGS)[number]));
 const hasFormatTag = entry.data.tags.some((tag) => FORMAT_TAGS.includes(tag as (typeof FORMAT_TAGS)[number]));
@@ -166,7 +223,7 @@ const reviewMarkdown =
   `**Author:** ${entry.data.auth}\n\n` +
   `**Links:** ${linkList}\n\n` +
   `**Summary:** ${entry.data.description}\n\n` +
-  `**Hook:** ${entry.data.sentence}\n\n*********\n` +
+  `**Hook:** ${entry.data.description}\n\n*********\n` +
   (entry.body ?? '');
 ---
 <BaseLayout title={entry.data.name} description={ogDescription} image={ogImage} type="article">
@@ -174,7 +231,7 @@ const reviewMarkdown =
     <div class="section-header blog">
       <h1 class={`title rating rating-${r} text-center`}>{entry.data.name}</h1>      
     </div>
-    <div class="max-w-4xl mx-auto mt-4 mb-16">
+    <div class="max-w-4xl mx-auto mt-4 mb-10">
       <article class={`w-full review-summary bg-green-800 rounded-xl review-${r}`}>
         <div class="bg2 rounded-xl">
           <div class="bg-inner flex flex-col md:flex-row bg-green-800 rounded-xl overflow-hidden">
@@ -248,74 +305,294 @@ const reviewMarkdown =
             </div>
           </div>
         </div>
-      </article>
-      {seriesReviews.length > 1 && (
-        <div class="mx-auto mt-4 w-full max-w-[42rem]">
-          <nav
-            aria-label={`${entry.data.series_name} book reviews`}
-            class="series-review-paginator grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-x-3"
-          >
-            <div class="flex min-w-0 items-baseline justify-start">
-              {previousReview && (
-                <a
-                  href={withBase(`/reviews/${previousReview.id}/`)}
-                  rel="prev"
-                  class="inline-flex w-fit whitespace-nowrap bg-colour-800 rounded-md px-2 py-0.5 text-xl! sm:text-base! text-green-300! shadow-none transition-colors hover:bg-green-500 hover:text-green-50! hover:shadow-none"
-                >
-                  ← Prev
-                </a>
-              )}
-            </div>
+      </article> 
+      <SeriesReviewPaginator
+        entry={entry}
+        seriesReviews={seriesReviews}
+        previousReview={previousReview}
+        nextReview={nextReview}
+        wrapperClass="mx-auto mt-4 mb-8 w-full max-w-[42rem]"
+        ariaLabel={`${entry.data.series_name} book reviews above review details`}
+      />
+    </div>   
+    <div class="max-w-4xl mx-auto">
+      <div id="review-read-date" class="mt-8 text-left">
+        <p class="my-1! text-green-200! text-xl! sm:text-lg! ">Read On&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:    {dateString}</p>
+        {entry.data.read_through && (
+          <p class="my-1! text-green-200! text-xl! sm:text-lg! ">Read Up To&nbsp;:    {entry.data.read_through}</p>
+        )}
+      </div>
+    </div>
+    <div class="max-w-xl2 mx-auto review-article">
+      <Content />
+    </div>      
+    <script is:inline>
+      const readDate = document.querySelector('#review-read-date')?.parentElement;
+      const article = document.querySelector('.review-article');
+      if (article) {
+        const headings = [...article.querySelectorAll('h2, h3, h4, h5, h6')];
 
-            <div class="series-review-scroll min-w-0 overflow-x-auto pb-1 [&::-webkit-scrollbar-thumb]:cursor-pointer">
-              <ul class="m-0 flex w-max min-w-full list-none items-baseline justify-start gap-0 p-0">
-                {seriesReviews.map((review) => (
-                  <li class="m-0 shrink-0 list-none p-0">
-                    <a
-                      href={withBase(`/reviews/${review.id}/`)}
-                      aria-current={review.id === entry.id ? 'page' : undefined}
-                      title={review.data.name}
-                      class="inline-flex w-fit whitespace-nowrap rounded-md px-1.5 py-0.5 text-xl! sm:text-base! text-green-300! underline shadow-none transition-colors hover:bg-green-500 hover:text-green-50! hover:shadow-none"
-                    >
-                      {review.data.short_title ?? review.data.name}
+        const h3Sample = document.createElement('h3');
+        h3Sample.style.position = 'absolute';
+        h3Sample.style.visibility = 'hidden';
+        h3Sample.textContent = 'Arrow size reference';
+        article.append(h3Sample);
+        const arrowSize = getComputedStyle(h3Sample).fontSize;
+        h3Sample.remove();
+
+        const rootItems = [];
+        const sectionStack = [];
+
+        for (const element of [...article.children]) {
+          if (/^H[2-6]$/.test(element.tagName)) {
+            const section = {
+              type: 'section',
+              heading: element,
+              level: Number(element.tagName.slice(1)),
+              items: [],
+            };
+
+            while (
+              sectionStack.length &&
+              sectionStack[sectionStack.length - 1].level >= section.level
+            ) {
+              sectionStack.pop();
+            }
+
+            const parent = sectionStack[sectionStack.length - 1];
+            (parent ? parent.items : rootItems).push(section);
+            sectionStack.push(section);
+          } else {
+            (sectionStack[sectionStack.length - 1]?.items ?? rootItems).push(element);
+          }
+        }
+
+        const sectionControls = new WeakMap();
+
+        function renderSection(section, initiallyExpanded) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'review-section';
+          const content = document.createElement('div');
+          const heading = section.heading;
+          heading.dataset.sectionLabel = heading.textContent.trim();
+
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.style.cssText =
+            'display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer';
+
+          while (heading.firstChild) {
+            toggle.append(heading.firstChild);
+          }
+
+          const arrow = document.createElement('span');
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '▸';
+          arrow.style.cssText =
+            `margin-left:0.5rem;opacity:0.5;font-size:${arrowSize}`;
+          toggle.append(arrow);
+          heading.append(toggle);
+          wrapper.append(heading, content);
+
+          let firstChildSection;
+          for (const item of section.items) {
+            if (item.type === 'section') {
+              const child = renderSection(item, false);
+              content.append(child.wrapper);
+              firstChildSection ??= child;
+            } else {
+              content.append(item);
+            }
+          }
+
+          function setExpanded(expanded, openFirstChild = true) {
+            toggle.setAttribute('aria-expanded', String(expanded));
+            arrow.textContent = expanded ? '▾' : '▸';
+            content.hidden = !expanded;
+
+            // Opening this section also opens only its first direct subsection.
+            if (expanded && openFirstChild) {
+              firstChildSection?.setExpanded(true, false);
+            }
+          }
+
+          toggle.addEventListener('click', () => {
+            setExpanded(toggle.getAttribute('aria-expanded') !== 'true');
+          });
+
+          sectionControls.set(wrapper, () => setExpanded(true, false));
+
+          setExpanded(initiallyExpanded, initiallyExpanded);
+          return { wrapper, setExpanded };
+        }
+
+        let openFirstSection = true;
+
+        const renderedItems = rootItems.map((item) => {
+          if (item.type !== 'section') return item;
+
+          const initiallyExpanded = openFirstSection && item.items.length > 0;
+          if (initiallyExpanded) openFirstSection = false;
+          return renderSection(item, initiallyExpanded).wrapper;
+        });
+        article.replaceChildren(...renderedItems);
+  
+        if (headings.length > 0) {
+          const nav = document.createElement('nav');
+          nav.className =
+            'review-outline mt-1 mb-2 ml-[max(0px,calc((100%_-_42rem)/2))] w-fit max-w-full rounded-lg border border-green-600 bg-green-900/40 px-4 pt-1 pb-4 text-left';
+
+          const heading = document.createElement('h4');
+          heading.className =
+            'mx-0 mt-0 mb-2 text-left text-2xl font-bold text-green-100';
+
+          const outlineToggle = document.createElement('button');
+          outlineToggle.type = 'button';
+          outlineToggle.setAttribute('aria-expanded', 'true');
+          outlineToggle.style.cssText =
+            'padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer';
+          outlineToggle.append(document.createTextNode('Outline'));
+
+          const outlineArrow = document.createElement('span');
+          outlineArrow.setAttribute('aria-hidden', 'true');
+          outlineArrow.textContent = '▾';
+          outlineArrow.style.cssText =
+            `margin-left:0.5rem;opacity:0.5;font-size:${arrowSize}`;
+          outlineToggle.append(outlineArrow);
+          heading.append(outlineToggle);
+
+          const list = document.createElement('ul');
+          list.className = 'review-outline-list w-full pl-0';
+
+          outlineToggle.addEventListener('click', () => {
+            const expanded =
+              outlineToggle.getAttribute('aria-expanded') === 'true';
+            outlineToggle.setAttribute('aria-expanded', String(!expanded));
+            outlineArrow.textContent = expanded ? '▸' : '▾';
+            list.hidden = expanded;
+          });
+
+          const lastItemsByDepth = new Map();
+          const childLists = new WeakMap();
+
+          headings.forEach((heading, index) => {
+            if (!heading.id) heading.id = `review-section-${index + 1}`;
+
+            const depth = Number(heading.tagName.slice(1));
+            for (const existingDepth of lastItemsByDepth.keys()) {
+              if (existingDepth >= depth) lastItemsByDepth.delete(existingDepth);
+            }
+
+            const levelClass =
+              heading.tagName === 'H2'
+                ? 'text-xl! sm:text-lg!'
+                : heading.tagName === 'H3'
+                  ? 'text-lg! sm:text-base!'
+                  : heading.tagName === 'H4'
+                    ? 'text-lg! sm:text-base! font-normal'
+                    : 'text-base! sm:text-sm!';
+
+            const item = document.createElement('li');
+            item.className = `review-outline-item m-0 text-green-300 ${levelClass}`;
+            const bullet = document.createElement('span');
+            bullet.textContent = '•';
+            bullet.setAttribute('aria-hidden', 'true');
+
+            const link = document.createElement('a');
+            link.href = `#${heading.id}`;
+            link.textContent = heading.dataset.sectionLabel ?? heading.textContent.trim();
+            link.className =
+              `no-under ${levelClass} text-green-300! underline hover:text-green-400!`;
+            link.addEventListener('click', () => {
+              const sections = [];
+              let section = heading.closest('.review-section');
+
+              while (section) {
+                sections.push(section);
+                section = section.parentElement?.closest('.review-section') ?? null;
+              }
+
+              // Expand from the outermost parent down to the selected section.
+              sections.reverse().forEach((section) => {
+                sectionControls.get(section)?.();
+              });
+            });
+
+            item.append(bullet);
+            item.append(link);
+            const parentDepth = [...lastItemsByDepth.keys()]
+              .filter((existingDepth) => existingDepth < depth)
+              .sort((a, b) => b - a)[0];
+
+            let targetList = list;
+            if (parentDepth !== undefined) {
+              const parentItem = lastItemsByDepth.get(parentDepth);
+              let childList = childLists.get(parentItem);
+              if (!childList) {
+                childList = document.createElement('ul');
+                childList.className = 'review-outline-children';
+                parentItem.append(childList);
+                childLists.set(parentItem, childList);
+              }
+              targetList = childList;
+            }
+
+            targetList.append(item);
+            lastItemsByDepth.set(depth, item);            
+          });
+          
+          nav.append(heading);
+          nav.append(list);
+          const firstSection = headings[0].closest('.review-section');
+          firstSection?.before(nav);
+          if (readDate && firstSection) nav.after(readDate);
+
+          nav.style.marginTop = '1.25rem';
+          heading.style.margin = '0';
+          heading.style.paddingTop = '0';
+          list.style.margin = '0.5rem 0 0';
+
+          const previousParagraph =
+            firstSection?.previousElementSibling?.previousElementSibling;
+          if (previousParagraph instanceof HTMLElement &&
+              previousParagraph.tagName === 'P') {
+            previousParagraph.style.marginBottom = '0.75rem';
+          }
+        }
+      }
+    </script>  
+    <div class="mt-20">
+      <p class="text-center"><a href={withBase('/reviews/')}>Return to review index.</a></p>
+    </div>
+    <SeriesReviewPaginator
+      entry={entry}
+      seriesReviews={seriesReviews}
+      previousReview={previousReview}
+      nextReview={nextReview}
+    />
+    {similarReviews.length > 0 && (
+      <div class="mt-20">
+        <h2 class="text-2xl font-bold text-center mb-8">Recommended books with shared tags:</h2>
+        <div class="flex max-w-4xl flex-wrap justify-center gap-4 mx-auto">
+          {similarReviews.map((similar) => (
+            <div class="flex w-[calc(50%-0.5rem)] shrink-0 flex-col items-center text-center sm:w-[calc(25%-0.75rem)]">
+              <ReviewCoverCard entry={similar.entry} />
+              <ul class="review-card-tags mx-0! mt-3! sm:mt-5! mb-0! w-full max-w-none! list-none! flex flex-wrap justify-center gap-2 p-0! text-xs! sm:text-[0.575rem]! font-medium">
+                {similar.sharedTags.map((tag) => (
+                  <li class={`inline-flex text-center rounded-full ${tagColorClasses[tag] ?? ''} tag-${tag}`}>
+                    <a class="review-tag-link no-under" href={filterUrlForTag(tag)}>
+                      {tag === 'royal-road' ? 'royal road' : tag}
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
-
-            <div class="flex min-w-0 items-baseline justify-end">
-              {nextReview && (
-                <a
-                  href={withBase(`/reviews/${nextReview.id}/`)}
-                  rel="next"
-                  class="inline-flex w-fit whitespace-nowrap bg-colour-800 rounded-md px-2 py-0.5 text-xl! sm:text-base! text-green-300! shadow-none transition-colors hover:bg-green-500 hover:text-green-50! hover:shadow-none"
-                >
-                  Next →
-                </a>
+              {similar.comment && (
+                <p class="mt-2! text-center text-sm text-green-200">
+                  {similar.comment}
+                </p>
               )}
             </div>
-          </nav>
-        </div>
-      )}
-      <div class="mt-8 text-left">
-        <p class = "text-green-200!" >Read On:    {dateString}</p>
-        {entry.data.read_through && (
-          <p class = "text-green-200!">Read To:    {entry.data.read_through}</p>
-        )}
-      </div>
-    </div>
-    <div class="max-w-xl2 mx-auto review-article"><Content /></div>
-    <div class="mt-20">
-      <p class="text-center"><a href={withBase('/reviews/')}>Return to review index.</a></p>
-    </div>
-    {similarReviews.length > 0 && (
-      <div class="mt-20">
-        <h2 class="text-2xl font-bold text-center mb-8">Books with similar tags:</h2>
-        <p class="text-center">(It's literally just tag overlap, nothing that works very well.)</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
-          {similarReviews.map((similar) => (
-            <ReviewCoverCard entry={similar} />
           ))}
         </div>
       </div>

@@ -1,179 +1,263 @@
 ---
 series_name: "Player Manager"
 series_order: 6
-title: "A Review of Ted Steel's 'Player Manager Book 6'"
-short_title: "PM Book 6"
-description: "6"
-date: 2026-07-13
+title: "A Review of Ted Steel's 'Player Manager 6'"
+short_title: "PM 6"
+description: "A grounded sports progression story about a smart ass guy that gains a football-based system. Best part, the relationship building."
+date: 2026-09-14
 auth: Ted Steel
 categories: [book-reviews]
-review: F
-weight: 600001
-serieswordcount: 4000000
-name: "Player Manager Book 6"
+review: A
+weight: 100035
+serieswordcount: 2600000
+name: "Player Manager 6"
 links:
-    amazon: https://www.amazon.com/Player-Manager-Sports-Progression-Fantasy-ebook/dp/B0CCJYPD2Z
-    audible: https://www.audible.com/pd/Player-Manager-A-Sports-Progression-Fantasy-Audiobook/B0CC33WJ5F
+    amazon: https://www.amazon.com/Player-Manager-Sports-Progression-Fantasy-ebook/dp/B0F5QYSDMH
+    audible: https://www.audible.com/pd/Player-Manager-6-A-Sports-Progression-Fantasy-Audiobook/B0F6VPW3V3
     royal_road: https://www.royalroad.com/fiction/58187/player-manager-a-sports-progression-fantasy
+    others: https://soccersupremo.com/  
 aliases: [/book-reviews/player_manager_6]
-tags: [completed, litrpg]
-sentence: "666"
+tags: [completed, book, litrpg, male-lead, community-building, relationship-building, weak-to-strong]
 search_terms: "Soccer Supremo Max Best Football Manager Championship Manager"
-read_through: Player Manager and Soccer Supremo Completed, DoF Book 1
----
+read_through: Player Manager and Soccer Supremo Completed, DoF 1
 
-*As of writing this, I've read the first two books.*
+---
 
 ## Blurb
 
-Could a seemingly average Premier League fan oversee a football club better than a top manager? Max is starting to think so.
+Recovered from a near-fatal assault and rearmed with his embedded football scouting skills, former nobody Max Best has led his Chester men’s team up in the rankings and ratings both on the pitch and in the front office. But there’s no rest to be had with what’s ahead: the FA Cup.
 
-Max Best is not living his — ahem — best life. His job's a drag, his home's a shooting gallery, his hopes are nil, and lately, even his beloved game of football has devolved from a chaotic, ecstatic delight into a cold, calculating equation of stats, tech terms, and mindless lingo.
+Now, they’re playing against big-money teams with big talent and even bigger attitudes. And the elite aren’t about to let some smart-aleck, fast-talking upstart and his underdog lads make the powerhouse clubs look like fools. Unfortunately for them, that’s precisely what Max lives for. Pushing himself and his team to the limits, he’s out to prove that Chester has earned everything they’ve got.
 
-Then Max rescues a mysterious old man from a mugging. "Nick" seems friendly enough until he innocently asks his savior, "Would you sell your soul to be a top football manager?" Naturally, Max says yes, and in that instant, everything changes. Suddenly, whenever he watches a match, the skills and attributes of every player are laid out in front of him in an eyes-only display.
+But success on the field can’t protect Max from a surprise attack that takes things to an entirely new low. With brutally biased press jackals digging up some serious dirt, Max’s past, personal life, and very integrity are under threat. Someone out there wants him not just damaged but destroyed. If he’s going to survive this season, he’ll have to play low-block defence like never before—and wait for one perfect moment to take one perfect shot at a win.
 
-Big deal. But will Max ever realise he's holding a winning lottery ticket? And is this ability a super power... or a curse?
+Ted Lasso meets Moneyball in the sixth volume of this hilarious and addictive football fantasy.
 
-Player Manager is a progression fantasy set in the modern world. It's perfect for fans of Football Manager, the FIFA games, and last-minute disallowed goals.
+## Real-Time Reactions
 
-## Thoughts
+*Updating as I read ✌️😬 Book 6 spoilers ahead! ~~I am 85% of the way through as of 14/9/26.~~ Will update as I go on 😆 (Edit 1: This is where I really get into the groove of writing and writting and writting hahaha)
 
-*Book 8 spoilers ahead! Decided to keep a record off Royal Road because once a book is stubbed, Idk what happens to the comments of those chapters 😅
+### 12/9/2026
 
-### Chapter 1
-
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">I asked him what it was like managing against you and he said it was like being caught in a trap and when you got out there was a bigger, deeper trap.</button>
-
-Oh, that’s true, that is what it looks like from the opposite side doesn’t it, cause he changes formation immediately that it feels like he set up layers what to do if this happens 😆 
-
-Anyway, so this is what you guys were saying about liking the summaries of previous books after book 7! Fun haha. It’s combining an outside pov with Max in a publication sort of thing! Such an amazing idea 👏🙌 I didn’t rmb which book the recaps supposedly get good so for the past couple of books, I was wondering if that was it 😂
-
-### Chapter 2
-
-Ugh, the moment I was excited to read book 8 and I’m hit with Max flirting with some woman again in the very first scene. Thought he mellowed out of it. Sigh.
-
-——
-
-I just mentioned about spending more time with the existing young people previously and here Max does it with James and co 😆
-
-### Chapter 5
-
-Overpowered GM! Goodness, she’s so witty, casually funny and cute haha
-
-### Chapter 7
-
-The new Maxterplan, sadly, it didn’t feel as wowza as the first one coming off a coma and still brand new to the team. Looks like we got new employees but no names or introductions which I wished we got, you know, to endear them to us.
-
-And we are indeed getting more focus of the youth tournaments! But we haven’t gotten any pure happy and excited feelings from anyone in a while now. Like when the kids are there. Or that’s what it feels like. So serious 🧐 Partly because Pascal is being an angsty teenager and Henri feels flakey now. Hopefully, this would be the foundation to make for some deeply moving character development and emotional growth.
-
-Not gonna lie, what I’ve read so far felt not that exciting to read. Well, except the Exit Trials, but that felt like too many characters. I am begining to wonder if we aren’t getting that lowering of guards for deeper connections between characters that we got a lot of earlier in the series because Max and Chester are comfortable now.
-
-There is no incentive to get to know each other deeper anymore now that Max had proved they can go places and they got the basics of each other down. I wonder if both they and I are getting too used to his tricks? So I wonder if we can still get more highs out of the story? 
-
-Like that one where Henri dug and dug and dug to pull out that Max really cared about the kids or when Aff bravely asked personal questions to this bristly new manager because his mother/grandmother asked him to. The high I got from that was crazy haha The magical nervous anticipation of getting to know someone secretive and the satisfaction of getting through the walls 😌😌
-
-——-
-
-Oof, broken arm. So ever since the guy was cold and then July 1, so hot, yeeeah that was sus. And now this? Seems like foul play yo. Maybe I’m meant to think this was and there is a twist later but for now, so sus.
-
-#### Chapter 8
-
-I feel like the author is a great predictor? High level planner/outliner? Cause right after I complained about not having some genuine heart to hearts/real talk, we get one with Zach 😂 And find out why he became hot from cold at July 1 😂
-
-——
-
-Lol, so he is just an energetic puppy 😂
-
-And hmmm, what if Sam doesn’t to leave?
-
-——-
-
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">When it came to quality, I was on a desert island. Pascal and Youngster were swimming towards me as fast as they could. Henri was on an air mattress holding a shiny metal sheet under his face. Sharknado was going super fast in a huge zigzag that brought him little closer. Zach was on a fast dinghy but had decided to replace the engine with sticks of dynamite that he was tossing into the water behind him to make himself go 'real fast'. Then loads of Exit Trials kids were in water wings splashing around having a lovely old time.</button>
-> 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Yeah, I was going to have to carry the team for a while.</button>
-
-Oh man, this passage is lovely, the imagery and the vibe it’s showing, like I can just imagine Max sitting there quietly, with one corner smiling in a mix of fondness and wryness or something haha All paternal, liking the vibes ☺️
-
-——-
-
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Sam Topps' back was suddenly straight. He loved it when I talked like this.</button>
-
-Sam just makes me smile 😊 Seriously, he’s changed and grew so much, all in on the Max train. Will he still want to leave for a better offer?
-
-——-
-
-Oooh, so that’s why Dean was so mad 😅 Hypocrite Max, dissing his own rules. I feel like the only way this is ending, is bad. 😅😅😅
-
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">This had the potential to end very, very badly.</button>
-
-So you know, then why do it Max? 😅
+Just wanted to comment that I am really enjoying getting to see more and more of the men in the First Team. 2nd book with them and they are feeling familiar now. Again, Sam Topps, what a divergence 😂 I’m liking Aff and Joe too. I do miss some one-on-ones with young James, though. Calling him Youngster all the time makes him feel a bit unfamiliar because we knew him as James before.
 
 ———
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Physio Dean, always in search of his Doctor Voice. The man from underground who bossed the pandemic and gave me the first aid that saved my life. Irreplaceable. I regarded him. He himself was a long-term castaway. His private island was slowly drifting closer to the mainland, but there was some way to go before he truly joined our archipelago.</button>
+Huh, pressing. 
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">…the lads spotted Dean taking care of me they pointed and chanted, "Deano! Deano!"</button>
+Never got the official lesson, so I just assumed it was pressure and called it a day. Realising it's about controlling where the opponents pass made me see I actually know this concept from football mangas 😄 
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">His eyes flickered around. He loved being part of the group more than he hated me for being a massive hypocrite.</button>
+You know, a player is about to pass, and then—boom! Every option keeps getting blocked by man-marking. Then the playmaker/protag will skillfully lose his marker and do something to make things happen. Cue a thrilling series of complicated manoeuvrings. Usually happens in the protag’s first big team match. And Paschal made me realise I have yet to read of any matches here describing all of that in Max’s managing. I imagine that would feel just as thrilling.
 
-I am definitely smiling.
-
-#### Chapter 9
-
-So, hypocrite Max, maybe? He keeps rooting for fan owned clubs but then he keeps insulting the fans about football in such derision lol Like he wants all the good without the natural bad that comes with it. Kinda wish someone will call him out on it.
-
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Pascal went hard but with an extra layer of intelligence - letting an opponent's aggression beat him, or doing taunty little moves to provoke a mistake. Where did he learn all that?</button>
-
-Lol, yes Max, who else in his vincity that plays like this 😂
+Also wanted to comment that I wish there were more football position diagrams. Helps me imagine crosses, squares, and who is where because I can’t remember 😅
 
 ———
 
-Oof the burn haha Pascal and Henri are out.
+Oh, hold up! Sam is asking some personal-ish questions! Maybe leading to something like Alf’s mother’s question after the coma? 👀 Ehehe. Go Sam! Dig out his secrets!
 
 ———
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Looking at the team sheet and realising I'd never write his name again...</button>
+Phooey, Sam failed.
 
-Noooo, Sam’s really gone 🥺 I have tears in my eye ya’ll. He was a reliable safety net and now he’s gone 😫
+———
 
-——-
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">His eyes flickered towards me. “I want to be wanted, Max. It fills a need. I know it’s pathetic to you.”</button>
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Sandra gave me a strange grin. "You're upbeat considering we just got hammered."</button>
-> 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">"Hammered?" I said, confused. "When?"</button>
+Ooooh, we get more backstory from Henri instead. And huh. Henri makes so much sense now. He perks up when he has attention or when Max makes it seem like he has to save the situation.
 
-Yes, Max is back! Max and the youths are like, synergistic 🙌😆 The Max Best football attention on you and you alone is super heady 😆
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">I had the feeling he was on the verge of trying to tell me something, and he would if only I asked the right question, but I was way out of my depth.</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">“Is there something you want to tell me?”</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">He put his tea down and folded his hands. “Please don’t give up on me.” I was about to say something funny when I caught a shimmer of moisture reflecting on his eyeballs.</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">“You think I’m something … something that I am not. When you realise, you will share the disappointment of so many others.”</button>
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">He pointed to my right hand. "What was that?"</button>
+Guys, swooon. That was delightful, gah 😩
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">As I had said the word quest I had shaken an imaginary little stick. "Oh. I think I was being a shaman."</button>
+That made me really think. This has happened multiple times now, somewhat briefly. From Max’s POV with the system and all, we readers know what to expect—Max capitalising on everything to make numbers go up and using every advantage, just like in other isekais with systems. When I think about it from a normal person’s POV, the feeling must be euphoric.
 
-Max is back, Max is back! 😆
+In this real-world scenario—in sports or real life—the person on the receiving end basically got love- (err, confidence-?) bombed, no? They receive 120% confidence and belief in the absence of all evidence—overriding their own perspective that they are just a normal person. That no, actually, someone (Max) fully expects them to go the distance with every conscious and subconscious action Max takes.
 
-#### Chapter 11
+Like with Beth Heads training so hard because Max casually went, ofc, you will beat them. Or Ziggy getting an actual trial because Max did some shameless things to get him one—plus Rafi, Dani, Carl, and now Henri. 
 
-Oh no. It’s SILK! again 🫠 It’s an important piece of event that happened to multiple people but I don’t get it nooo. All the references, all the multiple tropes(it seems just these being present is inherently a good thing? But for me it doesn’t add anything to the play so I don’t get it 😩), the comments, the lines, the banter, the humour(?), it’s not landing for me so I’m just reading without understanding anything, why people are happy watching it or feel such glee or anything. I don’t get it ahhhh 🫠🫠
+None of them are quite jaded, yet they are all deeply jaded over their perceived limitations. And Max just radiates, *“You better improve because I am making all these long-term, expensive plans based on it.”* It really hits home why they love Max so much. He specifically aims for all these neglected, missed, leftover, or dropped-through-the-cracks players.
 
-——-
+It’s weird because the story feels so real, what with it taking place in the real world. It’s kind of bittersweet that this beautiful trust and belief can exist in a world so similar to ours.
 
-This Silk 2 is way better!! It has a point that’s explained pretty soon after it started so I wasn’t on tetherhooks the entire time! Max is trying to tell Henri something that he kept avoiding! Through a play! So mint.
+———
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">M: [Rubbing his arm.] I want my friend back though.</button>
-> 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">My heart 🥹🥹</button>
-> 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">M: No. I want to resolve this right now like a man. Not just wait and hope for the best but directly tell my friend how I feel.</button>
-> 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">The actors looked at me. The guards and the Brig looked at me. Henri... looked at me.</button>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">From this new state, I heard the fans to my left. They were almost as angry as me. I gestured, demanded more noise. They obliged, spitting bile at the pitch. Salford might not have been intimidated, but the ref was.</button>
 
-Omaigod yes 👏👍😩🤌
+Yo, what is happening? The writing quality is increasing so much that I have something to write every few pages. I’m barely past 13% of the book. This scene made me so mad with Max. And him just conducting the fans—gah, I am buzzing 😩
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Horny: I don't want to hear from Max the football manager. I want to hear from Max, my friend. Max, my friend, who set up this whole charade instead of talking to me face-to-face.</button>
+### 13/9/2026 1.30am 😄
 
-Ahhh, omaigod, this silk production charade is the best thing this book produced ahhh 🙌 The feels, the elaborate production, the addition of the guards and the prisoners, the tension of it all, the crazy fact that these actors and guards took over and are helping/interjecting/forcing Max to act/communicate with Henri, the fact that the prisoners watch Max and Chester and supports him, it’s so freaking good! The buzz guys, the excitement!
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Justified flashback cliffhanger!</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">In book 4, chapter 6, The Art of Phwoar,…</button>
 
-Sun and moon, dang that is some good metaphors, Max and Ted. Good prose! Err, concepts? Explanation of relationship dynamics and it’s just so good!
+What, what the heck hahaha 🤣
 
-> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">"You’re trying to stop me making grand romantic gestures by making a grand romantic gesture. You have spoken my language. All this time you have been snubbing me you have been preparing this wonderful play. I feel wooed. I feel seduced. I am the sun. Yes. I, Horny Lie-Ins, will be your sun." He nodded a few times.</button>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">I rolled the ball, very, very slowly,…</button>
 
-Guys, I love this, I adore this chapter, this is what I had been craving for like a drug addict 😩🤌
+Omaigosh, what the shitz hahaha
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">But Henri still hadn’t shot yet. Why not, you DICK?</button>
+
+🤣🤣🤣 But also, guys, the tension, arghh
+
+———
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">“In this world, it’s just us.”</button>
+
+Dang, this line keeps hitting the heart no matter how much it's used. So freaking romantic.
+
+———
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Audacious single-chapter epilogue.</button>
+
+😂😂😂 Man, this book has been slapping. I’m only almost a third in.
+
+———
+
+Wow, the whole Trick situation. Max kept on whining, grumbling, and imagining getting rid of the trash (aka Trick) and cleaning the dirt (aka Trick)—basically wishing bad things and insulting Trick all the time. And then we get this: Max going through all this effort over a long period of time, even bringing MD into the plan, to make sure Trick gets a good contract.
+
+On one hand, bye bye Trick, finally! On the other, he didn’t have to go that far, right? Just drop him or whatever, easy. It’s just surprising that even with all the hostilities, he is still “Don’t mess with Chester!” in a softer way. And Trickster too kinda mellowed out a bit? He still supported Max after the Judas thing. Or you know, didn’t buy into it. Idk, I just smiled at it all.
+
+### 13/9/2026 Morning
+
+So we get this podcast where Max says he’s gonna do something weird to solve three big issues. And he’s like vaccinating them on the idea lol. Then, for the next chapter title, we get an article titled, “It’s Sandra who?” And I immediately went, no way did he get Kissy’s coach into Chester??? Okay, now I’m going back to read the actual article to see if that’s true 😂😂😂
+
+———
+
+And omaigosh, Max did! What!? When!? How!? Holy cow 😂 How’d he score that?? 😂
+
+———
+
+Ahh, the Q&A in the room with Sandra—I’m just all smiles. The relaxing, the dissing of Max, the us-against-chaotic-neutral Max while he's right in the room! I love how the team took it upon themselves to create a group chat to supply questions. They even got a spokesperson to voice them just so Max won’t be mad at anyone in particular 😆
+
+This whole dynamic just makes me smile. It's like a different flavour of camaraderie than I usually get from slice-of-life + progression stories (my favourite type of stories) where the protag is great and/or endearing and everyone supports/rallies around them. In Player Manager, Max is arrogant, annoying, and self-sabotaging, which gives extra meaning to jeering at him—good-naturedly, of course.
+
+It reminds me of One Piece—I think it's the only one with a similar dynamic. Luffy is this idiot savant who does the same thing as Max, having a crazy, attractive belief in his crew that makes them fall head over heels for him. Both are intense, charismatic, savants in their field, and connect heart-to-heart with people—while also being an annoyance to them 😂 
+
+Only, since it's a shounen, it’s 99% high intensity/slapstick all the time, compared to Player Manager where it's a lot more grounded.
+
+So there, a recommendation for a similar character relationship/dynamic 😆
+
+———
+
+Okay, not enjoying this super long review of all the stuff he saw and bought from the system shop. I remember quite clearly what they are because if it’s important, Max uses it. It’s draggy, sigh.
+
+———
+
+Hmm, second time encountering £٣٠٠,٠٠٠.. what the heck is this lol. I see pounds.
+
+Ok, google says that is 300k pounds. That is confusing. My country was conquered by the British before independence, so how come our schools didn’t get the same numbers? We are also a Muslim-majority country, which makes it doubly weird. We got all the spelling but not the numeric letter? Weird. Right. Gotta learn Arabic numerals, I suppose 😂
+
+———
+
+Awww, the kids’ finals were adorable. And it felt marvellous to read about Spectrum being all confident, happy, and growing!
+
+On a side note, I highly wish the author would add how many days have passed next to their dates. By the time the next date is shown, I have completely forgotten the previous date. I would rather also have time passing by in days and weeks. When you just put in the days and date, I have no context on the importance of it.
+
+———
+
+Hmm, getting to a boring bit. The play is a bit weird, maybe it’s a culture thing? I can’t tell if what’s happening is supposed to land well, or if we’re going to get some jump-scare insult. It feels like Henri might be using this play to deliver bad news he couldn’t bring himself to say face-to-face. 
+
+In any case, the play genuinely isn’t funny to me… I think I just don’t like so much poking fun in a row because I feel someone is definitely going to feel attacked and ruin the Christmas vibe.
+
+———
+
+Aaand it’s done. Okay…
+
+And now we are off to that Tranmere team, and I am getting major "this is a bad idea" vibes. Like, you should always have clear boundaries and stuff. Especially when you are friends with billionaires or something—or if you're genuinely good friends, you should at least share the same values. That helps bridge the financial and power divide. Mateo and Max don’t seem that close here. I am getting subtle exploitation vibes. And what if Mateo eventually expects Max to solve all his club problems? Or get him involved in sketchy business stuff?
+
+———
+
+Ok, end of that day and I have no idea what I am supposed to be feeling. I do know I didn’t enjoy any of it except that swimmers joke 😂 The Tranmere relationship just feels like a time bomb waiting to explode. Max might interfere too much and something breaks, ruining relationships or whatever. 
+
+The more I think about it, the more it’s because there isn’t any heart-to-heart communication between him and the owner or manager at Tranmere. Power dynamics stuff? Also, it’s not his club, so I wish he would just stay away from it. 
+
+And the play was just me being on tiptoes, waiting for a joke to not land and cause some upset. It didn’t, I think, but the whole experience wasn’t enjoyable 🫠
+
+———
+
+Ohhh, okay, so the play thing is normal and meant to be a rare chance to diss people. I’m at peace again 😂
+
+———
+
+Wait, so Max is on loan to Tranmere? 😂 Dunno whether to laugh or dread 😂 But then I get to Max’s first day, and he’s already throwing around his weight as a manager, a better player, and someone who has the ear of the billionaire owner, etc, etc. Oof, I can feel myself cringing at the rudeness as someone who hates confrontation 😂🙂‍↕️
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">He could get out of my way while I saved his skin.</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">That’s what he could do.</button>
+
+Ugh, I really don’t like this 😩 Save the guy’s career, but ruin the friendship forever—it feels like. This is definitely not going to have lingering consequences for Max. 🥲
+
+### 14/9/2026
+
+Alright, it wasn’t as bad as I feared. The unknown is worse than the known. Max and the manager have already clashed a bunch, so I now know what the situation is.
+
+And the whole Nick thing, I hope this means that he will finally stop interfering in Max’s matches. I like the imps, though—they are cute.
+
+———
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Would I really risk everything to save James O’Rourke? He had a weak squad and no clue what to do with it, meaning even if I helped him out, he would be back in this position soon enough.</button>
+
+Exactly! Finally we get some actual thoughts from Max on this situation. It’s not your club—stop messing with it. You’re just causing chaos without solving the root issue 🥲 And to do that, you would have to commit a whole lot more, which will affect your plans. It’s half-hearted! Either do it properly, like be its manager, or not at all 😩
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">…but I hadn’t told anyone all of the truth. And I never would. My motivations were all built on the same foundation: Emma.</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">Emma hugging James because I’d smiled. Emma hugging James because I’d laughed. Emma hugging me because I’d smiled and laughed.</button>
+
+Oh!
+
+Ahhh, finally! 😩 Max finally(!) got tired of it and is having an actual heart-to-heart with James. Why did this take so long to happen 😩
+
+———
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">With the younger players there’s no little hero worship. Check out <this video> from Lee Contreras’s YouTube where he’s looking ahead to the Doncaster game watching clips of the midfielders he’s likely to be up against. It’s late at night and he’s red-eyed and tired but he wants to find something he can contribute at the team meeting. He doesn’t say it, but it’s clear that he’s desperate to impress MB.</button>
+
+That is adorable! 😆
+
+———
+
+Huh. Morecambe_White, I think you nailed it. Not sure about the autistic angle, but everything else seems right to me lol 😂
+
+———
+
+Ooof, Raffi’s gone. You know, I got spoiled that someone was going to betray Max. Some Reddit comments recommending Player Manager praised its progression stuff—like in fantasy isekais, but with football. And they mentioned something, something, and betrayals.
+
+Because I knew before starting that someone would betray Max, I was subconsciously looking out for which named character he got close to would be the betrayal candidate. It actually affected my reading experience a bit because I kept being sceptical of each new character that Max got close to, wondering if this person is the one who does it.
+
+It got so bad that I straight up googled which book it happens in so I could drop the constant suspicion of every character back in Books 1, 2, and 3. Saw it will happen in book 7 so I relaxed lol. Pretty lucky I wasn’t spoiled on who. My candidates for who would be the most gut-punching loss to Max as I read on were Youngster, Henri, or Raffi. 
+
+I was leaning toward Henri actually haha. Very happy it wasn’t. I can rationalise Raffi a bit more because of his wife and that dad. Gonna check out the fallout now. Pretty sure my tears will get going once I’m in Max’s head, since Raffi was like Max’s first-ever football partner on the field 😂👍
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">…the first time I’d had to leave someone out of the lineup because of morale.</button>
+>
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">That person was Pascal, and Pascal was a wreck.</button>
+
+Oh no, I forgot about Pascal, that he would be taking it hard too 🥲
+
+———
+
+> <button class="spoiler" onclick="this.classList.toggle('is-revealed')">When was the last time someone had underestimated me from a free kick? Had it been my trial at Chester, when I’d used Raffi to turn an indirect free kick into a direct one?</button>
+
+Raffi. Raffi, mate, what have you done?
+🥺
+
+———
+
+Robert, oh Robert 😄 I am loving the change in the match—Max is having fun now.
+
+———
+
+The stats of Chester all in one place were such a treat! I really wanted that but was too lazy to find where the player stats are in what book lol. 
+
+It was rather sad to read about the Women’s team. A bunch of the girls have already maxed their PA and are all in their late teens. Pretty young, yet with no chance of ever improving anymore while the team still goes up without them. It’s also kinda wild to read about a bunch of 10-year-olds with higher PAs than the Men’s Team 😂
+
+———
+
+And I am done! That was a more rollercoaster ride than book 5, phew. And the devastation at the end with a reminder that the future is still bright with the youth systems 😆 I am already on to the RR for the rest muahaha

@@ -5,6 +5,7 @@
  * different orderings.
  */
 import { getCollection } from 'astro:content';
+import { BOOK_TAGS, STATUS_TAGS } from './review-tags';
 
 export const getRecentBlogs = async (n = 6) =>
   (await getCollection('blogs')).
@@ -71,7 +72,8 @@ function weightedSample<T>(pool: { item: T; weight: number }[], k: number): T[] 
 }
 
 /**
- * Return up to `n` reviews that share at least one tag with `current`.
+ * Return up to `n` reviews that share at least one eligible tag with `current`.
+ * Book/series, status, year, and wordcount tags are excluded from matching.
  * Each candidate's sampling weight is:
  *
  *   weight = reviewSamplingWeight(frontmatterWeight) + TAG_OVERLAP_BONUS * sharedTagCount
@@ -80,23 +82,44 @@ function weightedSample<T>(pool: { item: T; weight: number }[], k: number): T[] 
  * probability of being drawn. The base `reviewSamplingWeight` breaks ties
  * between candidates with identical overlap counts.
  *
- * The current review is always excluded. Reviews with zero shared tags are
- * excluded entirely.
+ * The current review and reviews in the same series are excluded. Reviews
+ * with zero shared eligible tags are excluded entirely.
  */
 export function getSimilarReviews(
   current: import('astro:content').CollectionEntry<'reviews'>,
   all: import('astro:content').CollectionEntry<'reviews'>[],
   n = 4,
   tagOverlapBonus = 20,
-): import('astro:content').CollectionEntry<'reviews'>[] {
-  const currentTags = new Set(current.data.tags);
+  excludeIds: readonly string[] = [],
+): {
+  entry: import('astro:content').CollectionEntry<'reviews'>;
+  sharedTags: string[];
+}[] {
+  const ignoredTags = new Set([...BOOK_TAGS, ...STATUS_TAGS, 'wordcount']);
+  const isMatchableTag = (tag: string) =>
+    !ignoredTags.has(tag) && !/^\d{4}$/.test(tag);
+  const currentTags = new Set(current.data.tags.filter(isMatchableTag));
+  const excludedIds = new Set([current.id, ...excludeIds]);
 
   const pool = all
-    .filter((e) => e.id !== current.id)
+    .filter((e) => {
+      if (excludedIds.has(e.id)) return false;
+
+      const currentSeries = current.data.series_name;
+      if (currentSeries) {
+        return e.data.series_name !== currentSeries;
+      }
+      return true;
+    })
     .flatMap((e) => {
-      const shared = e.data.tags.filter((t) => currentTags.has(t)).length;
-      if (shared === 0) return [];
-      return [{ item: e, weight: reviewSamplingWeight(e.data.weight) + tagOverlapBonus * shared }];
+      const sharedTags = [
+        ...new Set(e.data.tags.filter((tag) => isMatchableTag(tag) && currentTags.has(tag))),
+      ];
+      if (sharedTags.length === 0) return [];
+      return [{
+        item: { entry: e, sharedTags },
+        weight: reviewSamplingWeight(e.data.weight) + tagOverlapBonus * sharedTags.length,
+      }];
     })
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 12);

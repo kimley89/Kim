@@ -1,5 +1,6 @@
 
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Post } from '../lib/types';
   import {
     isSquareReviewTag,
@@ -12,8 +13,9 @@
 
   type Props = {
     post: Post;
-    layout: 'wide' | 'cover' | 'tier';
+    layout: 'wide' | 'cover' | 'tier' | 'all-posts';
     tagColorClasses?: Record<string, string>;
+    displayTagLabels?: Record<string, string>;
     isBookmarked?: boolean;
     onToggleBookmark?: (slug: string) => void;
   };
@@ -22,6 +24,7 @@
     post,
     layout,
     tagColorClasses = {},
+    displayTagLabels = {},
     isBookmarked = false,
     onToggleBookmark,
   }: Props = $props();
@@ -30,8 +33,20 @@
     return isSquareReviewTag(tag) ? 'rounded' : 'rounded-full';
   }
 
+  function displayableTags(tags: string[]): string[] {
+    return tags.filter((tag) => tag !== 'book' && tag !== 'series');
+  }
+
   function formatSeriesWordCount(count: number): string {
     return new Intl.NumberFormat('en-US').format(count);
+  }
+
+  function formatDate(date: string): string {
+    return new Intl.DateTimeFormat('en', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(new Date(date));
   }
 
   function roundedTagColorClass(tag: string): string {
@@ -47,11 +62,111 @@
 
   // Explicit sizes avoid auto sizing a newly mounted card before its grid
   // has laid out, which can request the largest candidate during transitions.
-  const sizes = $derived(layout === 'wide' ? '250px' : layout === 'cover'
+  const sizes = $derived(layout === 'all-posts' ? '600px' : layout === 'wide' ? '250px' : layout === 'cover'
     ? '(min-width: 640px) 250px, min(250px, calc(45vw - 20.4px))'
     : '(min-width: 640px) 150px, calc((100vw - 112px) / 3)');
   let imgEl: HTMLImageElement | undefined = $state();
   let coverReady = $state(true);
+  let cardEl: HTMLElement | undefined = $state();
+  let figureEl: HTMLElement | undefined = $state();
+  let tagDialogEl: HTMLDialogElement | undefined = $state();
+  let infoButtonEl: HTMLButtonElement | undefined = $state();
+  let tagDialogPositioned = $state(false);
+  let tagDialogBelow = $state(false);
+  let tagDialogOpen = $state(false);
+  let dialogScrollHandler: (() => void) | undefined;
+  let descriptionEl: HTMLParagraphElement | undefined = $state();
+  let textPanelTooTall = $state(false);
+
+  const infoBorderColor = $derived({
+    S: 'var(--color-S-600)',
+    A: 'var(--color-A-300)',
+    B: 'var(--color-B-300)',
+    C: 'var(--color-C-300)',
+    D: 'var(--color-D-300)',
+    E: 'var(--color-E-300)',
+    F: 'var(--color-F-300)',
+    G: 'var(--color-G-300)',
+    'π': 'var(--color-π-300)',
+  }[post.review] ?? 'var(--color-green-300)');
+  function positionTagDialog() {
+    if (!tagDialogEl?.open || !infoButtonEl || !figureEl) return;
+
+    const cover = figureEl.getBoundingClientRect();
+    // Close once the cover has scrolled entirely out of the viewport.
+    if (cover.bottom <= 0 || cover.top >= window.innerHeight) {
+      closeTagDialog();
+      return;
+    }
+
+    const button = infoButtonEl.getBoundingClientRect();
+    const buttonVisible = button.bottom > 0 && button.top < window.innerHeight;
+    // When the ? has scrolled away, keep the popup attached to the visible
+    // part of the cover instead.
+    const anchorCenterX = button.left + button.width / 2;
+    const anchorY = buttonVisible
+      ? button.top
+      : Math.max(8, Math.min(cover.top, window.innerHeight - 8));
+    const anchorTop = buttonVisible ? button.top : anchorY;
+    const anchorBottom = buttonVisible ? button.bottom : anchorY;
+    const anchor = {
+      left: anchorCenterX,
+      right: anchorCenterX,
+      top: anchorTop,
+      bottom: anchorBottom,
+    };
+    const popup = tagDialogEl.getBoundingClientRect();
+    const padding = 8;
+    const arrowLength = 18;
+    const below = anchor.top - popup.height - arrowLength < padding;
+    const left = Math.max(
+      padding,
+      Math.min(anchorCenterX - popup.width / 2, window.innerWidth - popup.width - padding)
+    );
+    const top = below
+      ? anchor.bottom + arrowLength
+      : anchor.top - popup.height - arrowLength;
+    tagDialogBelow = below;
+    tagDialogEl.style.left = `${left}px`;
+    tagDialogEl.style.top = `${top}px`;
+    tagDialogEl.style.setProperty(
+      '--arrow-x',
+      `${Math.max(26, Math.min(anchorCenterX - left, popup.width - 26))}px`
+    );
+    tagDialogPositioned = true;
+  }
+  async function openTagDialog(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!tagDialogEl || !infoButtonEl) return;
+
+    const coverWidth = imgEl?.offsetWidth || figureEl?.offsetWidth || 250;
+    tagDialogEl.style.setProperty('--cover-width', `${coverWidth}px`);
+    tagDialogPositioned = false;
+    tagDialogEl.showModal();
+    tagDialogOpen = true;
+    await tick();
+    positionTagDialog();
+
+    dialogScrollHandler = positionTagDialog;
+    window.addEventListener('scroll', dialogScrollHandler, true);
+    window.addEventListener('resize', dialogScrollHandler);
+  }
+
+  function stopTrackingTagDialog() {
+    if (dialogScrollHandler) {
+      window.removeEventListener('scroll', dialogScrollHandler, true);
+      window.removeEventListener('resize', dialogScrollHandler);
+      dialogScrollHandler = undefined;
+    }
+    tagDialogPositioned = false;
+    tagDialogOpen = false;
+  }
+
+  function closeTagDialog() {
+    if (tagDialogEl?.open) tagDialogEl.close();
+    stopTrackingTagDialog();
+  }
 
   function selectedCoverMatches(img: HTMLImageElement): boolean {
     return [post.img, ...(post.cover?.srcset ?? '').split(',').map(s => s.trim().split(' ')[0])]
@@ -69,6 +184,45 @@
     else if (!post.cover) imgEl.removeAttribute('srcset');
     if (imgEl.getAttribute('src') !== post.img) imgEl.setAttribute('src', post.img);
     if (imgEl.complete && imgEl.naturalWidth && selectedCoverMatches(imgEl)) coverReady = true;
+  });
+
+  $effect(() => {
+    if (layout !== 'wide' || !cardEl || !imgEl) {
+      textPanelTooTall = false;
+      return;
+    }
+
+    void post.name;
+    void post.sentence;
+    void post.tags;
+
+    const measure = () => {
+     if (!cardEl || !imgEl || !descriptionEl) return;
+
+      // Check the card's natural height with the normal description size.
+      descriptionEl.classList.remove('text-lg', 'sm:text-base');
+      descriptionEl.classList.add('text-xl', 'sm:text-lg');
+      const cardContentEl = cardEl.querySelector<HTMLElement>('.bg-inner');
+      if (!cardContentEl) return;
+
+      const tooTall =
+        cardContentEl.getBoundingClientRect().height >
+        imgEl.getBoundingClientRect().height + 1;
+
+      textPanelTooTall = tooTall;
+      descriptionEl.classList.toggle('text-xl', !tooTall);
+      descriptionEl.classList.toggle('sm:text-lg', !tooTall);
+      descriptionEl.classList.toggle('text-lg', tooTall);
+      descriptionEl.classList.toggle('sm:text-base', tooTall);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(cardEl);
+    observer.observe(imgEl);
+    void document.fonts.ready.then(measure);
+
+    return () => observer.disconnect();
   });
 
   const wideRoundedClass = $derived(layout === 'wide' ? 'md:rounded-l-xl' : '');
@@ -137,21 +291,25 @@
   });
 
   const bookmarkActiveColor = $derived(
-    post.review === 'S' ? 'text-S-400' :
+    post.review === 'S' ? 'text-S-600' :
     post.review === 'A' ? 'text-A-400' :
     post.review === 'B' ? 'text-B-300' :
     post.review === 'C' ? 'text-C-400' :
     post.review === 'D' ? 'text-D-400' :
+    post.review === 'E' ? 'text-D-400' :
     post.review === 'F' ? 'text-F-400' :
+    post.review === 'G' ? 'text-G-400' :
     'text-purple-400'
   );
   const bookmarkHoverClass = $derived(
-    post.review === 'S' ? 'hover:text-S-400' :
+    post.review === 'S' ? 'hover:text-S-600' :
     post.review === 'A' ? 'hover:text-A-400' :
     post.review === 'B' ? 'hover:text-B-300' :
     post.review === 'C' ? 'hover:text-C-400' :
     post.review === 'D' ? 'hover:text-D-400' :
+    post.review === 'E' ? 'hover:text-D-400' :
     post.review === 'F' ? 'hover:text-F-400' :
+    post.review === 'G' ? 'hover:text-G-400' :
     'hover:text-purple-400'
   );
 
@@ -167,6 +325,12 @@
       onToggleBookmark(slugFromAbslink(post.abslink));
     }
   }
+
+  function closeTagDialogOnBackdrop(event: MouseEvent) {
+    if (event.target === event.currentTarget) {
+      closeTagDialog();
+    }
+  }
 </script>
 
 <div class="fancy_card horizontal mx-auto relative" data-review-card>
@@ -176,25 +340,28 @@
       href={post.link}
     >
       <div class="card_layer">
-        <article class="review-summary review-{post.review}">
+        <article
+          bind:this={cardEl}
+          class={`review-summary ${layout === 'all-posts' ? '' : `review-${post.review}`}`}
+        >
           <div class="bg2">
-            <div class="bg-inner flex flex-col md:flex-row w-full bg-green-700">
+            <div class="bg-inner flex flex-col {layout === 'wide' ? 'md:flex-row' : ''} w-full bg-green-700">
             {#if onToggleBookmark}
                 <button
                     type="button"
                     aria-label={isBookmarked ? 'Remove from reading list' : 'Add to reading list'}
                     title={isBookmarked ? 'Remove from reading list' : 'Add to reading list'}
-                    class="bookmark-btn absolute top-2 right-2 z-50 p-1 rounded-full transition-all
+                    class="bookmark-btn absolute {layout === 'tier' ? 'top-0.5 right-0.5' : 'top-1 right-1'} z-50 p-1 rounded-full transition-all hover:brightness-125
                         {isBookmarked
                             ? `${bookmarkActiveColor} opacity-100`
-                            : `text-green-300 opacity-20 ${bookmarkHoverClass} hover:opacity-100`}"
+                            : `text-green-300 opacity-40 ${bookmarkHoverClass} hover:opacity-100`}"
                     onclick={toggleBookmark}
                 >
                     <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 26"
-                    width="20"
-                    height="20"
+                    width="24"
+                    height="28"
                     fill={isBookmarked ? 'currentColor' : 'none'}
                     stroke="currentColor"
                     stroke-width="2"
@@ -207,7 +374,11 @@
                 </button>
                 {/if}
               <figure
-                class="block flex-none bg-cover {layout === 'wide' ? '' : 'w-full'}"
+                bind:this={figureEl}
+                class="relative block flex-none bg-cover {layout === 'wide' ? '' : 'w-full'} {layout === 'all-posts' ? 'mb-4' : ''}"
+                style={layout === 'all-posts'
+                  ? 'width:100%;max-width:none;aspect-ratio:16/9;overflow:hidden;margin:0 0 1rem'
+                  : undefined}
               >
                 {#if post.video}
                   <video
@@ -225,11 +396,15 @@
                   <img
                     bind:this={imgEl}
                     loading="lazy"
-                    class="block flex-none bg-cover mx-auto {wideRoundedClass}"
+                    class="block flex-none bg-cover mx-auto {layout === 'all-posts' ? 'w-full h-full object-cover' : ''} {wideRoundedClass}"
+                    style={layout === 'all-posts'
+                      ? `width:100%;height:100%;object-fit:cover;aspect-ratio:auto;visibility:${coverReady ? 'visible' : 'hidden'}`
+                      : !coverReady
+                        ? 'visibility:hidden'
+                        : undefined}
                     {sizes}
                     srcset={post.cover?.srcset}
                     src={post.img}
-                    style:visibility={coverReady ? undefined : 'hidden'}
                     onload={() => {
                       if (imgEl && selectedCoverMatches(imgEl)) coverReady = true;
                     }}
@@ -237,6 +412,16 @@
                     height="400"
                     alt={post.name}
                   />
+                {/if}
+                {#if layout === 'cover' || layout === 'tier'}
+                  <button
+                    bind:this={infoButtonEl}
+                    type="button"
+                    class="cover-info-btn absolute {layout === 'tier' ? 'left-1 top-1' : 'left-2 top-2'} z-50 hover:brightness-150 {isBookmarked || tagDialogOpen ? bookmarkActiveColor : 'text-green-300/60'}"
+                    aria-label={`Show tags for ${post.name}`}
+                    aria-haspopup="dialog"
+                    onclick={openTagDialog}
+                  >?</button>
                 {/if}
               </figure>
               {#if layout === 'tier'}
@@ -250,17 +435,55 @@
               <!-- Only the wide layout shows the text panel; cover/tier
                    previously hid it with CSS but rendered it for every card,
                    which is real HTML weight across ~160 reviews. -->
-              {#if layout === 'wide'}
-                <div class="flex flex-col justify-between p-4 text-center side-card-content">
-                  <div class="rating">
-                    <p class="small rating-{post.review}">
-                      <span class="leader">{post.name}</span>
+              {#if layout === 'wide' || layout === 'all-posts'}
+                <div
+                  class="flex flex-col {layout === 'all-posts' ? 'all-posts-review-content text-left min-h-[13.25rem] px-4 pt-0 pb-4' : 'justify-between p-4 text-center'} side-card-content"
+                >
+                  {#if layout === 'wide'}
+                    <div class="rating mb-2">
+                      <p class="small rating-{post.review}">
+                        <span class="leader">{post.name}</span>
+                      </p>
+                    </div>
+                    <p
+                      bind:this={descriptionEl}
+                      class="wide-card-description text-green-300 px-3 {textPanelTooTall ? 'text-lg sm:text-base' : 'text-xl sm:text-lg'}"
+                    >
+                      {post.sentence}
                     </p>
-                  </div>
-                  <p class="text-lg text-green-300 px-3">{post.sentence}</p>
-                  <div>
+                  {:else}
+                    {#if post.readOn}
+                      <p class="text-sm text-green-300">
+                        Read on {formatDate(post.readOn)}
+                      </p>
+                    {/if}
                     <div class="mb-3">
-                      <ul class="review-card-tags flex flex-wrap text-sm sm:text-xs font-medium -m-1 justify-center">
+                      <ul class="review-card-tags flex flex-wrap text-sm font-medium -m-1 justify-center">
+                        {#each displayableTags(post.tags) as tag (tag)}
+                          <li class="m-1 inline-flex text-center py-1 px-3 rounded-full tag-{tag}">
+                            {displayTagLabels[tag] ?? tag}
+                          </li>
+                        {/each}
+                      </ul>
+                    </div>
+                  {/if}
+                  {#if layout === 'all-posts'}
+                    <div class="rating mb-2">
+                      <p class="small rating-{post.review}">
+                        <span class="leader">{post.name}</span>
+                      </p>
+                    </div>
+                    <p class="all-posts-dates text-sm text-green-300">
+                      {formatDate(post.date)}
+                    </p>
+                    <p class="text-green-300 text-lg all-posts-description">
+                      {post.sentence}
+                    </p>
+                  {/if}
+                  <div>
+                    {#if layout === 'wide'}
+                    <div class="mb-3">
+                      <ul class="review-card-tags wide-card-tags flex flex-wrap font-medium -m-1 justify-center">
                         {#each sortReviewTags(
                           post.tags.filter(
                             (tag) =>
@@ -270,9 +493,9 @@
                           )
                         ) as tag (tag)}
                           <li
-                            class="m-1 inline-flex text-center py-1 px-3 {tagShapeClass(tag)} {tagColorClasses[tag] ?? ''} tag-{tag}"
+                            class="m-1 inline-flex text-center py-0.5 sm:py-1 px-2.5 {tagShapeClass(tag)} {tagColorClasses[tag] ?? ''} tag-{tag}"
                           >
-                            {tag === 'royal-road' ? 'royal road' : tag}
+                            {displayTagLabels[tag] ?? (tag === 'royal-road' ? 'royal road' : tag)}
                           </li>
                         {/each}                        
                         {#each sortReviewTags(
@@ -284,18 +507,19 @@
                           )
                         ) as tag (tag)}
                           <li
-                            class="square-review-tag m-1 inline-flex text-center py-1 px-3 {tagShapeClass(tag)} {tagColorClasses[tag] ?? ''} tag-{tag}"
+                            class="square-review-tag m-1 inline-flex text-center py-0.5 sm:py-1 px-2.5 {tagShapeClass(tag)} {tagColorClasses[tag] ?? ''} tag-{tag}"
                           >
                             {tag}
                           </li>
-                        {/each}
-                        {#if post.serieswordcount != null}
-                          <li class="square-review-tag tag-wordcount rounded m-1 inline-flex text-center py-1 px-3">
+                        {/each} 
+                        {#if layout !== 'all-posts' && post.serieswordcount != null}
+                          <li class="square-review-tag tag-wordcount rounded m-1 inline-flex text-center py-0.5 sm:py-1 px-2.5">
                             {formatSeriesWordCount(post.serieswordcount)} words
                           </li>
                         {/if}
                       </ul>                      
-                    </div>                    
+                    </div>
+                    {/if}
                   </div>
                 </div>
               {/if}
@@ -306,15 +530,64 @@
       <div class="card_layer card_effect card_overlay_{post.review}"></div>
       <div class="card_layer card_effect card_glare"></div>
     </a>
+    {#if layout === 'cover' || layout === 'tier'}      
+      <dialog
+        bind:this={tagDialogEl}
+        class="review-tag-dialog {tagDialogPositioned ? 'is-positioned' : ''} {tagDialogBelow ? 'is-below' : ''}"
+        style={`--info-border: ${infoBorderColor}`}
+        aria-label={`Tags for ${post.name}`}
+        onclick={closeTagDialogOnBackdrop}
+        onclose={stopTrackingTagDialog}
+      >
+        <div class="review-tag-dialog__surface">
+          <div class="review-tag-dialog__close">
+            <button
+              type="button"
+              class="dialog-close-btn"
+              aria-label="Close tags"
+              onclick={closeTagDialog}
+            >×</button>
+          </div>
+          <ul class="review-card-tags wide-card-tags flex flex-wrap font-medium">
+            {#each sortReviewTags(displayableTags(post.tags)) as tag (tag)}
+              <li
+                class="m-1 inline-flex text-center py-0.5 sm:py-1 px-2.5 {tagShapeClass(tag)} {isSquareReviewTag(tag) ? 'square-review-tag' : `${roundedTagColorClass(tag)} ${tagColorClasses[tag] ?? ''}`} tag-{tag}"
+              >
+                {displayTagLabels[tag] ?? tag}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </dialog>
+    {/if}
   </div>
 </div>
 
 <style>
+  .all-posts-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
   /* The parent .fancy_card rule applies transform-style: preserve-3d to ALL
      descendants, which causes 3D-rotated overlay layers inside card_rotator
      to occlude the bookmark button during hover.  Opting the button out of
      the 3D rendering context keeps it always on top. */
   .bookmark-btn {
     transform-style: flat;
+  }
+  .all-posts-review-content .rating {
+    margin-bottom: 0.5rem;
+  }
+
+  .all-posts-review-content .rating p,
+  .all-posts-review-content .all-posts-dates,
+  .all-posts-review-content .all-posts-description {
+    margin: 0;
+  }
+
+  .all-posts-review-content .all-posts-dates {
+    margin-bottom: 0.5rem;
   }
 </style>

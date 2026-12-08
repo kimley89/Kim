@@ -31,7 +31,7 @@
 	import { formatWordCount } from '../../lib/wordcount';
 
   type Layout = 'wide' | 'cover' | 'tier';
-	type SortOrder = 'rank' | 'recent' | 'wordcount-desc' | 'wordcount-asc';
+	type SortOrder = 'rank' | 'recent' | 'oldest' | 'wordcount-desc' | 'wordcount-asc';
 
   type Props = {
     posts: Post[];
@@ -322,7 +322,8 @@
     const params = new URLSearchParams(window.location.search);
     if (params.has('source')) out.sourceActivations = {};
 		if (params.has('o')) {
-      out.sortOrder = params.get('o') === '1' ? 'rank' : 'recent';
+      const order = params.get('o');
+      out.sortOrder = order === '1' ? 'rank' : order === 'oldest' ? 'oldest' : 'recent';
     }
     const wordCountSort = params.get('sort');
 		if (wordCountSort === 'wordcount-asc') {
@@ -437,6 +438,7 @@
   const selectedYear = $derived(
     Object.entries(yearActivations).find(([, active]) => active)?.[0] ?? ''
   );
+	const currentYear = String(new Date().getFullYear());
   let searchTerm = $state(initial.searchTerm);
   let readingList = $state<SvelteSet<string>>(initial.readingList);
   let showReadingList = $state(initial.showReadingList);
@@ -453,6 +455,7 @@
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams();
     if (sortOrder === 'recent') params.set('o', '0');
+    if (sortOrder === 'oldest') params.set('o', 'oldest');
     if (sortOrder === 'wordcount-desc') params.set('sort', 'wordcount-desc');
     if (sortOrder === 'wordcount-asc') params.set('sort', 'wordcount-asc');
     if (layout !== defaultLayout) params.set('l', layout);
@@ -739,8 +742,22 @@
           if (active === false && year === tag) return false;
         }
         if (words.length) {
+					const reviewDate = new Date(post.date);
+          const dateSearchText = Number.isNaN(reviewDate.getTime())
+            ? post.date
+            : [
+                post.date,
+                String(reviewDate.getFullYear()),
+                reviewDate.toLocaleDateString('en', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                }),
+              ].join(' ');
+          const searchableText = `${post.search_term} ${dateSearchText}`.toLowerCase();
+
           for (const w of words) {
-            if (!post.search_term.includes(w)) return false;
+            if (!searchableText.includes(w)) return false;
           }
         }
         return true;
@@ -756,7 +773,9 @@
             sortOrder === 'wordcount-desc' ? bCount - aCount : aCount - bCount;
           return wordCountDiff || a.weight - b.weight || b.date.localeCompare(a.date);
         }
-        return a.date < b.date ? 1 : -1;
+        return sortOrder === 'oldest'
+          ? a.date.localeCompare(b.date)
+          : b.date.localeCompare(a.date);
       });
   });
 
@@ -773,6 +792,10 @@
     }
     return groups;
   });
+
+  const compactTierRows = $derived(
+    layout === 'tier' && groupedPosts.every((group) => group.posts.length <= 4)
+  );
 
   function activeClass(tag: string): string {
     if (Object.keys(tagActivations).length === 0) return 'active-nan';
@@ -897,13 +920,20 @@
 
 <div id="preamble">
   <p>
+	Welcome to 📖 My Reading Nook 😊!
+	<br /><br />
     Total of {totalReviews} reviews with <em>my</em> rankings based on what I usually enjoy
     reading, slice-of-life with some progression. I have a ton of filters based on what I usually look for to limit the many options. 
-	If you want to chat about these books or have any recoomendations based on what I have reviewed, I'm <a
+	<br /><br />
+	If you want to chat about these books or have any recommendations based on what I have reviewed, I'm <a
       href="https://www.reddit.com/user/Confident_Mulberry29/"
       class="font-bold"
       style="color: #ff8b60"
-    >Confident_Mulberry29</a> on reddit, talk to meee :D
+    >Confident_Mulberry29</a> on reddit, talk to meee :D Just uhh, any authors of books I complain about, 
+	it's all just my personal feelings to the books and not you as a person! 
+	<br /><br />
+	So some disclaimers and my background and how it affects my preferences and what I find relatable and thus, how high I rate something. 
+	I am millenial, female and Asian. I work in IT only because my parents didn't want me doing art as my main sour
   </p>
 </div>
 
@@ -927,7 +957,7 @@
           onclick={() => (layout = opt as Layout)}
         />
         <span class="px-4 py-2 text-lg sm:text-base {rounded} {isActive ? 'bg-green-500 text-green-50' : 'bg-green-700 text-green-400 hover:bg-green-500 hover:text-green-50'}"
-          >{opt === 'tier' ? 'Tier List' : opt[0].toUpperCase() + opt.slice(1)}</span
+          >{opt === 'tier' ? 'Tier List' : opt === 'wide' ? 'Card' : opt[0].toUpperCase() + opt.slice(1)}</span
         >
       </label>
     {/each}
@@ -951,15 +981,19 @@
       </button>
       <button
         type="button"
-        aria-pressed={sortOrder === 'recent'}
+        aria-pressed={sortOrder === 'recent' || sortOrder === 'oldest'}
         class={`px-4 py-2 text-lg sm:text-base cursor-pointer ${
-          sortOrder === 'recent'
+          sortOrder === 'recent' || sortOrder === 'oldest'
             ? 'bg-green-500 text-green-50'
             : 'bg-green-700 text-green-400 hover:bg-green-500 hover:text-green-50'
         }`}
-        onclick={() => (sortOrder = 'recent')}
+        onclick={() => (sortOrder = sortOrder === 'recent' ? 'oldest' : 'recent')}
       >
-        Recent
+        {sortOrder === 'oldest'
+          ? 'Oldest ↑'
+          : sortOrder === 'recent'
+            ? 'Recent ↓'
+            : 'Recent'}
       </button>
       <button
         type="button"
@@ -1075,9 +1109,14 @@
         class={`year-dropdown-trigger inline-flex items-center gap-2 ${selectedYear ? 'is-active' : ''}`}
          aria-haspopup="listbox"
         aria-expanded={yearDropdownOpen}
-        onclick={() => (yearDropdownOpen = !yearDropdownOpen)}
+        onclick={() => {
+          if (!yearDropdownOpen && !selectedYear) {
+            yearActivations = { [currentYear]: true };
+          }
+          yearDropdownOpen = !yearDropdownOpen;
+        }}
       >
-        {selectedYear || 'Years'}
+        {selectedYear || currentYear}
         <svg
           class="h-4 w-4"
           xmlns="http://www.w3.org/2000/svg"
@@ -1336,14 +1375,12 @@
 
 {#snippet cards(posts: Post[])}
   {#each posts as post (post.link)}
-    <!-- No bookmark button in tier mode: the 150px tiles are too small
-         for the overlay and the board should read as covers only. -->
     <ReviewCard
       {post}
       {layout}
 			tagColorClasses={reviewTagColorClasses}
       isBookmarked={readingList.has(slugFromAbslink(post.abslink))}
-      onToggleBookmark={layout === 'tier' ? undefined : toggleBookmark}
+      onToggleBookmark={toggleBookmark}
     />
   {/each}
 {/snippet}
@@ -1360,7 +1397,7 @@
            container, which never scrolls, so the label would never stick. -->
       <section
         class="tier-row flex rounded-md overflow-clip bg-green-800/50"
-		class:tier-row--compact={group.posts.length <= 4}
+		class:tier-row--compact={compactTierRows}
         aria-label="Tier {group.tier}"
       >
         <div

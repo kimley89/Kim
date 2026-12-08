@@ -276,8 +276,18 @@
     @apply text-[1.5rem] sm:text-[2rem] leading-snug sm:leading-normal;
   }
 
+  /* Justify the main text of blog posts and book reviews. */
+  > p,
+  .review-article p {
+    text-align: justify;
+  }
+
   blockquote p {
     @apply my-0 py-4 px-8 italic border-l-4 border-green-400 text-green-400;
+  }
+
+  .review-article blockquote {
+    margin-top: 1.5rem; /* Match the top spacing of a normal paragraph (my-6). */
   }
 }
 
@@ -398,7 +408,8 @@
 }  
 
 .tag-travel,
-.tag-writing {
+.tag-writing,
+.tag-book-review  {
   @apply bg-cream-600 text-accent-50 font-medium;
 }  
   
@@ -407,6 +418,7 @@
 .tag-royal-road,
 .tag-audiobook,
 .tag-ao3,
+.tag-other,
   
 /* book status */
 .tag-completed,
@@ -462,6 +474,19 @@
 }
 .review-summary ul.review-card-tags li {
   @apply text-sm;
+}
+.review-summary ul.review-card-tags.wide-card-tags li {
+  @apply text-base;
+}
+@variant sm {
+  .review-summary ul.review-card-tags.wide-card-tags li {
+    @apply text-xs;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .review-summary ul.review-card-tags.wide-card-tags li {
+    @apply text-base;
+  }
 }
 .review-card-tags .review-tag-link {
   @apply block py-1 px-2.5 text-lg text-inherit no-underline;
@@ -652,6 +677,167 @@
 .spoiler.is-revealed {
   background-color: transparent;
   color: inherit;
+}
+
+.review-outline-list,
+.review-outline-children {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-left: 0 !important;
+  list-style: none;
+  padding: 0;
+}
+
+.review-outline-list {
+  width: 100%;
+  margin: 0.5rem 0 0 !important;
+  padding-left: 0 !important;
+  gap: 0.5rem;
+}
+
+.review-outline-children {
+  margin: 0.5rem 0 0 0 !important;
+  padding: 0 0 0 1.5rem !important; /* The indentation for the Outline items to the left. */
+  gap: 0.5rem !important;
+}
+
+.blog-post .review-outline-item {
+  display: block;
+  position: relative;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  line-height: 1.375 !important;
+}
+
+.blog-post .review-outline-item a {
+  line-height: inherit !important;
+}
+
+/* Gap between the bullet point in Outline and the text */
+.blog-post .review-outline-item > span {
+  margin-right: 1em;
+}
+
+@media (min-width: 640px) {
+  .blog-post .review-outline-item {
+    line-height: 1.5 !important;
+  }
+}
+
+.cover-info-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  background: transparent;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transform-style: flat;
+}
+
+.review-tag-dialog {
+  isolation: isolate;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(calc(var(--cover-width, 250px) + 1rem), calc(100vw - 2rem));
+  max-height: min(80vh, 32rem);
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  --dialog-bg: var(--color-green-900);
+  background: var(--info-border);
+  color: var(--color-green-300, #86efac);
+  visibility: hidden;
+}
+
+.review-tag-dialog.is-positioned {
+  visibility: visible;
+}
+
+.review-tag-dialog::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--arrow-x) - 10px);
+  bottom: -14px;
+  width: 20px;
+  height: 15px;
+  background: var(--info-border);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+
+.review-tag-dialog__surface {
+  position: relative;
+  z-index: 1;
+  margin: 3px;
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background: var(--dialog-bg);
+  --surface-arrow-x: calc(var(--arrow-x) - 3px);
+}
+
+.review-tag-dialog__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  z-index: 2;
+}
+
+.review-tag-dialog__surface > ul.review-card-tags {
+  padding-right: 2rem;
+}
+
+.review-tag-dialog__surface::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--surface-arrow-x) - 7px);
+  bottom: -14px;
+  width: 14px;
+  height: 12px;
+  background: var(--info-border);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+
+.review-tag-dialog.is-below::before {
+  top: -14px;
+  bottom: auto;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.review-tag-dialog.is-below .review-tag-dialog__surface::after {
+  top: -12px;
+  bottom: auto;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+
+.review-tag-dialog::backdrop {
+  background: transparent;
+}
+
+.review-tag-dialog ul.review-card-tags li {
+  @apply text-base;
+}
+
+@variant sm {
+  .review-tag-dialog ul.review-card-tags li {
+    @apply text-xs;
+  }
+}
+
+.dialog-close-btn {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
 }
   
 /*
