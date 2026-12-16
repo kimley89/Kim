@@ -4,7 +4,8 @@ series_order: 1
 title: "A Review of Ted Steel's 'Player Manager'"
 short_title: "PM 1"
 description: "A grounded sports progression story about a smart ass guy that gains a football-based system. Best part, the relationship building."
-date: 2026-11-12
+date: 2026-10-13
+read_on: 2026-11-12
 auth: Ted Steel
 categories: [book-reviews]
 review: A
@@ -15,10 +16,10 @@ links:
     amazon: https://www.amazon.com/Player-Manager-Sports-Progression-Fantasy-ebook/dp/B0CCJYPD2Z
     audible: https://www.audible.com/pd/Player-Manager-A-Sports-Progression-Fantasy-Audiobook/B0CC33WJ5F
     royal_road: https://www.royalroad.com/fiction/58187/player-manager-a-sports-progression-fantasy
-    others: https://soccersupremo.com/
+    personal: https://soccersupremo.com/
 aliases: [/book-reviews/player_manager]
 tags: [completed, series, litrpg, male-lead, community-building, relationship-building, weak-to-strong]
-read_through: Player Manager and Soccer Supremo Completed, DoF 1
+read_through: Player Manager, Soccer Supremo, DoF 1
 
 ---
 

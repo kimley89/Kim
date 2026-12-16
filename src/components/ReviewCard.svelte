@@ -73,8 +73,10 @@
   let infoButtonEl: HTMLButtonElement | undefined = $state();
   let tagDialogPositioned = $state(false);
   let tagDialogBelow = $state(false);
+  let tagDialogLeft = $state(false);
   let tagDialogOpen = $state(false);
   let dialogScrollHandler: (() => void) | undefined;
+  let dialogOutsideClickHandler: ((event: MouseEvent) => void) | undefined;
   let descriptionEl: HTMLParagraphElement | undefined = $state();
   let textPanelTooTall = $state(false);
 
@@ -89,8 +91,9 @@
     G: 'var(--color-G-300)',
     'π': 'var(--color-π-300)',
   }[post.review] ?? 'var(--color-green-300)');
-  function positionTagDialog() {
-    if (!tagDialogEl?.open || !infoButtonEl || !figureEl) return;
+
+ function positionTagDialog(anchorButton: HTMLButtonElement) {
+    if (!tagDialogEl?.matches(':popover-open') || !figureEl) return;
 
     const cover = figureEl.getBoundingClientRect();
     // Close once the cover has scrolled entirely out of the viewport.
@@ -99,7 +102,7 @@
       return;
     }
 
-    const button = infoButtonEl.getBoundingClientRect();
+    const button = anchorButton.getBoundingClientRect();
     const buttonVisible = button.bottom > 0 && button.top < window.innerHeight;
     // When the ? has scrolled away, keep the popup attached to the visible
     // part of the cover instead.
@@ -118,15 +121,40 @@
     const popup = tagDialogEl.getBoundingClientRect();
     const padding = 8;
     const arrowLength = 18;
-    const below = anchor.top - popup.height - arrowLength < padding;
-    const left = Math.max(
-      padding,
-      Math.min(anchorCenterX - popup.width / 2, window.innerWidth - popup.width - padding)
-    );
-    const top = below
-      ? anchor.bottom + arrowLength
-      : anchor.top - popup.height - arrowLength;
-    tagDialogBelow = below;
+    let left: number;
+    let top: number;
+
+    if (cover.top - popup.height - arrowLength >= padding) {
+      left = Math.max(
+        padding,
+        Math.min(anchorCenterX - popup.width / 2, window.innerWidth - popup.width - padding)
+      );
+      top = cover.top - popup.height - arrowLength;
+      tagDialogBelow = false;
+      tagDialogLeft = false;
+    } else if (cover.left - popup.width - arrowLength >= padding) {
+      left = cover.left - popup.width - arrowLength;
+      const buttonCenterY = button.top + button.height / 2;
+      top = Math.max(
+        padding,
+        Math.min(buttonCenterY - popup.height / 2, window.innerHeight - popup.height - padding)
+      );
+      tagDialogBelow = false;
+      tagDialogLeft = true;
+      tagDialogEl.style.setProperty(
+        '--arrow-y',
+        `${buttonCenterY - top}px`
+      );
+    } else {
+      const below = anchor.top - popup.height - arrowLength < padding;
+      left = Math.max(
+        padding,
+        Math.min(anchorCenterX - popup.width / 2, window.innerWidth - popup.width - padding)
+      );
+      top = below ? anchor.bottom + arrowLength : anchor.top - popup.height - arrowLength;
+      tagDialogBelow = below;
+      tagDialogLeft = false;
+    }
     tagDialogEl.style.left = `${left}px`;
     tagDialogEl.style.top = `${top}px`;
     tagDialogEl.style.setProperty(
@@ -140,17 +168,41 @@
     event.stopPropagation();
     if (!tagDialogEl || !infoButtonEl) return;
 
-    const coverWidth = imgEl?.offsetWidth || figureEl?.offsetWidth || 250;
+    const anchorButton = event.currentTarget as HTMLButtonElement;
+    if (tagDialogEl.matches(':popover-open')) {
+      closeTagDialog();
+      return;
+    }
+
+    stopTrackingTagDialog();
+
+    const coverWidth =
+      layout === 'tier'
+        ? Math.min(250, Math.max(0, window.innerWidth * 0.45 - 20.4))
+        : imgEl?.offsetWidth || figureEl?.offsetWidth || 250;
     tagDialogEl.style.setProperty('--cover-width', `${coverWidth}px`);
+    tagDialogEl.style.setProperty('--mobile-dialog-width', `${coverWidth * 1.5}px`);
     tagDialogPositioned = false;
-    tagDialogEl.showModal();
+    tagDialogEl.showPopover();
     tagDialogOpen = true;
     await tick();
-    positionTagDialog();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    positionTagDialog(anchorButton);
 
-    dialogScrollHandler = positionTagDialog;
+    dialogScrollHandler = () => positionTagDialog(anchorButton);
     window.addEventListener('scroll', dialogScrollHandler, true);
     window.addEventListener('resize', dialogScrollHandler);
+    dialogOutsideClickHandler = (event) => {
+      if (
+        event.target instanceof Node &&
+        tagDialogEl &&
+        !infoButtonEl?.contains(event.target) &&
+        !tagDialogEl.contains(event.target)
+      ) {
+        closeTagDialog();
+      }
+    };
+    window.addEventListener('click', dialogOutsideClickHandler, true);
   }
 
   function stopTrackingTagDialog() {
@@ -159,13 +211,22 @@
       window.removeEventListener('resize', dialogScrollHandler);
       dialogScrollHandler = undefined;
     }
+    if (dialogOutsideClickHandler) {
+      window.removeEventListener('click', dialogOutsideClickHandler, true);
+      dialogOutsideClickHandler = undefined;
+    }
     tagDialogPositioned = false;
     tagDialogOpen = false;
   }
 
   function closeTagDialog() {
-    if (tagDialogEl?.open) tagDialogEl.close();
+    if (tagDialogEl?.matches(':popover-open')) tagDialogEl.hidePopover();
     stopTrackingTagDialog();
+  }
+
+  function handleTagPopoverToggle(event: Event) {
+    const dialog = event.currentTarget as HTMLDialogElement;
+    if (!dialog.matches(':popover-open')) stopTrackingTagDialog();
   }
 
   function selectedCoverMatches(img: HTMLImageElement): boolean {
@@ -292,25 +353,25 @@
 
   const bookmarkActiveColor = $derived(
     post.review === 'S' ? 'text-S-600' :
-    post.review === 'A' ? 'text-A-400' :
+    post.review === 'A' ? 'text-A-300' :
     post.review === 'B' ? 'text-B-300' :
-    post.review === 'C' ? 'text-C-400' :
-    post.review === 'D' ? 'text-D-400' :
-    post.review === 'E' ? 'text-D-400' :
-    post.review === 'F' ? 'text-F-400' :
-    post.review === 'G' ? 'text-G-400' :
-    'text-purple-400'
+    post.review === 'C' ? 'text-C-300' :
+    post.review === 'D' ? 'text-D-300' :
+    post.review === 'E' ? 'text-D-300' :
+    post.review === 'F' ? 'text-F-300' :
+    post.review === 'G' ? 'text-G-300' :
+    'text-purple-300'
   );
   const bookmarkHoverClass = $derived(
     post.review === 'S' ? 'hover:text-S-600' :
-    post.review === 'A' ? 'hover:text-A-400' :
+    post.review === 'A' ? 'hover:text-A-300' :
     post.review === 'B' ? 'hover:text-B-300' :
-    post.review === 'C' ? 'hover:text-C-400' :
-    post.review === 'D' ? 'hover:text-D-400' :
-    post.review === 'E' ? 'hover:text-D-400' :
-    post.review === 'F' ? 'hover:text-F-400' :
-    post.review === 'G' ? 'hover:text-G-400' :
-    'hover:text-purple-400'
+    post.review === 'C' ? 'hover:text-C-300' :
+    post.review === 'D' ? 'hover:text-D-300' :
+    post.review === 'E' ? 'hover:text-E-300' :
+    post.review === 'F' ? 'hover:text-F-300' :
+    post.review === 'G' ? 'hover:text-G-300' :
+    'hover:text-purple-300'
   );
 
   function slugFromAbslink(abslink: string): string {
@@ -351,7 +412,8 @@
                     type="button"
                     aria-label={isBookmarked ? 'Remove from reading list' : 'Add to reading list'}
                     title={isBookmarked ? 'Remove from reading list' : 'Add to reading list'}
-                    class="bookmark-btn absolute {layout === 'tier' ? 'top-0.5 right-0.5' : 'top-1 right-1'} z-50 p-1 rounded-full transition-all hover:brightness-125
+                    class="bookmark-btn absolute top-0.5 right-0.5 z-50 rounded-full transition-all
+                        {layout === 'tier' ? 'bookmark-btn--large-hit p-0.5' : 'p-1'}
                         {isBookmarked
                             ? `${bookmarkActiveColor} opacity-100`
                             : `text-green-300 opacity-40 ${bookmarkHoverClass} hover:opacity-100`}"
@@ -360,8 +422,8 @@
                     <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 26"
-                    width="24"
-                    height="28"
+                    width={layout === 'tier' ? '18' : '24'}
+                    height={layout === 'tier' ? '24' : '28'}
                     fill={isBookmarked ? 'currentColor' : 'none'}
                     stroke="currentColor"
                     stroke-width="2"
@@ -417,7 +479,13 @@
                   <button
                     bind:this={infoButtonEl}
                     type="button"
-                    class="cover-info-btn absolute {layout === 'tier' ? 'left-1 top-1' : 'left-2 top-2'} z-50 hover:brightness-150 {isBookmarked || tagDialogOpen ? bookmarkActiveColor : 'text-green-300/60'}"
+                    class={`cover-info-btn absolute z-50
+                      ${layout === 'tier' ? 'left-1 top-1' : 'left-2 top-2'}
+                      ${layout === 'tier' ? 'cover-info-btn--small' : ''}
+                      z-50
+                      ${tagDialogOpen
+                        ? bookmarkActiveColor
+                        : `text-green-300/60 ${bookmarkHoverClass}`}`}
                     aria-label={`Show tags for ${post.name}`}
                     aria-haspopup="dialog"
                     onclick={openTagDialog}
@@ -533,25 +601,25 @@
     {#if layout === 'cover' || layout === 'tier'}      
       <dialog
         bind:this={tagDialogEl}
-        class="review-tag-dialog {tagDialogPositioned ? 'is-positioned' : ''} {tagDialogBelow ? 'is-below' : ''}"
+        popover="manual"
+        class="review-tag-dialog {tagDialogPositioned ? 'is-positioned' : ''} {tagDialogBelow ? 'is-below' : ''} {tagDialogLeft ? 'is-left' : ''}"
         style={`--info-border: ${infoBorderColor}`}
         aria-label={`Tags for ${post.name}`}
-        onclick={closeTagDialogOnBackdrop}
-        onclose={stopTrackingTagDialog}
+        ontoggle={handleTagPopoverToggle}
       >
-        <div class="review-tag-dialog__surface">
-          <div class="review-tag-dialog__close">
-            <button
-              type="button"
-              class="dialog-close-btn"
-              aria-label="Close tags"
-              onclick={closeTagDialog}
-            >×</button>
-          </div>
-          <ul class="review-card-tags wide-card-tags flex flex-wrap font-medium">
+        <div class="review-tag-dialog__surface">          
+          <ul class="review-card-tags wide-card-tags inline-flex flex-wrap font-medium">
             {#each sortReviewTags(displayableTags(post.tags)) as tag (tag)}
               <li
-                class="m-1 inline-flex text-center py-0.5 sm:py-1 px-2.5 {tagShapeClass(tag)} {isSquareReviewTag(tag) ? 'square-review-tag' : `${roundedTagColorClass(tag)} ${tagColorClasses[tag] ?? ''}`} tag-{tag}"
+                class="
+                  m-1 inline-flex text-center
+                  py-[1px] sm:py-[3px] px-2
+                  {tagShapeClass(tag)}
+                  {isSquareReviewTag(tag)
+                    ? 'square-review-tag'
+                    : `${roundedTagColorClass(tag)} ${tagColorClasses[tag] ?? ''}`}
+                  tag-{tag}
+                "
               >
                 {displayTagLabels[tag] ?? tag}
               </li>

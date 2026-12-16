@@ -3,23 +3,24 @@ series_name: "Player Manager"
 series_order: 3
 title: "A Review of Ted Steel's 'Player Manager 3'"
 short_title: "PM 3"
-description: "A grounded sports progression story about a smart ass guy that gains a football-based system. Best part, the relationship building."
-date: 2026-09-07
+description: 
+date: 2026-12-04
+read_on: 2026-09-07
 auth: Ted Steel
 categories: [book-reviews]
 review: A
 weight: 100032
-serieswordcount: 2600000
+serieswordcount: 
 name: "Player Manager 3"
 links:
     amazon: https://www.amazon.com/Player-Manager-Sports-Progression-Fantasy-ebook/dp/B0CQKNFR65/
     audible: https://www.audible.com/pd/Player-Manager-3-A-Sports-Progression-Fantasy-Audiobook/B0CQMR4RJF
     royal_road: https://www.royalroad.com/fiction/58187/player-manager-a-sports-progression-fantasy
-    others: https://soccersupremo.com/    
+    personal: https://soccersupremo.com/    
 aliases: [/book-reviews/player_manager_3]
-tags: [completed, book, litrpg, male-lead, community-building, relationship-building, weak-to-strong]
-search_terms: "Soccer Supremo Max Best Football Manager Championship Manager"
-read_through: Player Manager and Soccer Supremo Completed, DoF 1
+tags: 
+search_terms: 
+read_through: 
 
 ---
 
